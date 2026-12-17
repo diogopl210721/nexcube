@@ -98,15 +98,25 @@
 
   /* ---------- detalhe do item + WhatsApp com a foto ---------- */
   function openItem(id) {
-    const it = ITEMS.find((x) => x.id === id); if (!it) return;
-    const cat = catOf(it.category_id), img = safeImg(it.image_url);
-    const msg = (T.wa_item_msg || "Olá NexCube! Vi no site e tenho interesse neste item:") +
-      `\n\n*${it.name}*` + (cat.name ? ` (${cat.name})` : "") + (it.price_text ? `\n${it.price_text}` : "") + (img ? `\nFoto: ${img}` : "");
+    /* navega pelas peças que estão na tela (aba atual), na mesma ordem do catálogo */
+    const list = [...document.querySelectorAll("#catalogo [data-item]")].map((el) => el.dataset.item);
+    let idx = Math.max(0, list.indexOf(id));
+    const many = list.length > 1;
     const box = document.createElement("div");
     box.className = "lb"; box.setAttribute("data-lenis-prevent", "");
-    box.innerHTML = `<div class="lb-card" role="dialog" aria-modal="true" aria-label="${esc(it.name)}">
-      <button type="button" class="lb-x" aria-label="Fechar">✕</button>
-      <div class="lb-img">${img ? `<img src="${esc(img)}" alt="${esc(it.name)}"><span class="lb-zoom">🔍 Toque na foto para ampliar</span>` : `<span class="glyph">${esc(cat.emoji || "🧊")}</span>`}</div>
+    box.innerHTML = `<div class="lb-card" role="dialog" aria-modal="true"><button type="button" class="lb-x" aria-label="Fechar">✕</button><div class="lb-body"></div></div>
+      ${many ? `<button type="button" class="lb-nav prev" aria-label="Peça anterior">‹</button><button type="button" class="lb-nav next" aria-label="Próxima peça">›</button>` : ""}`;
+    const body = box.querySelector(".lb-body"), card = box.querySelector(".lb-card");
+    let full = null;
+    const draw = () => {
+      const it = ITEMS.find((x) => x.id === list[idx]) || ITEMS.find((x) => x.id === id);
+      const cat = catOf(it.category_id), img = safeImg(it.image_url);
+      const msg = (T.wa_item_msg || "Olá NexCube! Vi no site e tenho interesse neste item:") +
+        `\n\n*${it.name}*` + (cat.name ? ` (${cat.name})` : "") + (it.price_text ? `\n${it.price_text}` : "") + (img ? `\nFoto: ${img}` : "");
+      card.setAttribute("aria-label", it.name);
+      body.innerHTML = `
+      <div class="lb-img">${img ? `<img src="${esc(img)}" alt="${esc(it.name)}"><span class="lb-zoom">🔍 Toque na foto para ampliar</span>` : `<span class="glyph">${esc(cat.emoji || "🧊")}</span>`}
+        ${many ? `<span class="lb-count">${idx + 1} / ${list.length}</span>` : ""}</div>
       <div class="lb-info">
         ${cat.name ? `<span class="eyebrow">${esc(cat.name)}</span>` : ""}
         <h3>${esc(it.name)}</h3>
@@ -115,24 +125,53 @@
         <a class="btn btn-p" target="_blank" rel="noopener" href="${esc(waLink(msg))}">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 1.7 17.6L0 24l6.6-1.7A11.8 11.8 0 0 0 20.5 3.5Zm-8.6 18.1c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.9 1 1-3.8-.2-.4a9.8 9.8 0 1 1 8.5 4.8Z"/></svg>
           Quero este no WhatsApp</a>
+        ${many ? `<div class="lb-steps"><button type="button" data-step="-1">‹ Anterior</button><button type="button" data-step="1">Próxima ›</button></div>` : ""}
         <small>Todas as peças podem ser personalizadas em cor, tamanho e nome.</small>
-      </div></div>`;
-    const close = () => { box.remove(); document.removeEventListener("keydown", onKey); document.documentElement.style.overflow = ""; };
-    const onKey = (e) => { if (e.key !== "Escape") return; const z = box.querySelector(".lb-full"); if (z) z.remove(); else close(); };
-    box.addEventListener("click", (e) => { if (e.target === box) close(); });
-    box.querySelector(".lb-x").onclick = close;
-    const pic = box.querySelector(".lb-img img");
-    if (pic) pic.onclick = () => {
-      const z = document.createElement("div");
-      z.className = "lb-full"; z.setAttribute("data-lenis-prevent", "");
-      z.innerHTML = `<img src="${esc(img)}" alt="${esc(it.name)}"><span>Toque para voltar</span>`;
-      z.onclick = () => z.remove();
-      box.appendChild(z);
+      </div>`;
+      const pic = body.querySelector(".lb-img img");
+      if (pic) pic.onclick = () => openFull(img, it.name);
+      body.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => step(+b.dataset.step)));
+      if (full) { if (img) full.querySelector("img").src = img; else { full.remove(); full = null; } }
+      const nxt = ITEMS.find((x) => x.id === list[(idx + 1) % list.length]);
+      if (nxt && safeImg(nxt.image_url)) new Image().src = safeImg(nxt.image_url);
     };
+    const step = (d) => { if (!many) return; idx = (idx + d + list.length) % list.length; card.scrollTop = 0; draw(); };
+    const openFull = (img, name) => {
+      full = document.createElement("div");
+      full.className = "lb-full"; full.setAttribute("data-lenis-prevent", "");
+      full.innerHTML = `<img src="${esc(img)}" alt="${esc(name)}"><span>Toque para voltar</span>
+        ${many ? `<button type="button" class="lb-nav prev" aria-label="Peça anterior">‹</button><button type="button" class="lb-nav next" aria-label="Próxima peça">›</button>` : ""}`;
+      full.onclick = (e) => { const n = e.target.closest(".lb-nav"); if (n) { step(n.classList.contains("next") ? 1 : -1); return; } full.remove(); full = null; };
+      swipe(full);
+      box.appendChild(full);
+    };
+    /* deslizar o dedo para os lados no celular */
+    function swipe(el) {
+      let x0 = null, y0 = 0;
+      el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      el.addEventListener("touchend", (e) => {
+        if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.stopPropagation(); step(dx < 0 ? 1 : -1); }
+      });
+    }
+    const close = () => { box.remove(); document.removeEventListener("keydown", onKey); document.documentElement.style.overflow = ""; };
+    const onKey = (e) => {
+      if (e.key === "ArrowRight") return step(1);
+      if (e.key === "ArrowLeft") return step(-1);
+      if (e.key !== "Escape") return;
+      if (full) { full.remove(); full = null; } else close();
+    };
+    box.addEventListener("click", (e) => {
+      if (e.target === box) return close();
+      const n = e.target.closest(".lb > .lb-nav"); if (n) step(n.classList.contains("next") ? 1 : -1);
+    });
+    box.querySelector(".lb-x").onclick = close;
+    swipe(body);
+    draw();
     document.addEventListener("keydown", onKey);
     document.documentElement.style.overflow = "hidden";
     document.body.appendChild(box);
-    box.querySelector(".btn").focus({ preventScroll: true });
+    box.querySelector(".lb-info .btn").focus({ preventScroll: true });
   }
 
   /* ---------- carregar ---------- */
