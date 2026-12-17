@@ -1,0 +1,41 @@
+/* Editor do site (/editar) — complementa css/app.css */
+.ed-cat{margin-top:1rem}
+.ed-cat.off{opacity:.6}
+.ed-cat-h{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.ed-cat-h .emo{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:1.4rem;flex:none}
+.ed-cat-h .t{flex:1;min-width:160px}
+.ed-cat-h .t b{display:block;font-size:1.05rem}
+.ed-cat-h .t small{color:var(--mut);font-size:.8rem}
+.ed-acts{display:flex;gap:.3rem;align-items:center;flex-wrap:wrap}
+.ed-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem;margin-top:1rem}
+.ed-item{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.ed-item.off{opacity:.5}
+.ed-item .ph{aspect-ratio:4/5;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;font-size:2.4rem;cursor:pointer;position:relative}
+.ed-item .ph .hid{position:absolute;top:.4rem;left:.4rem}
+.ed-item .nm{padding:.55rem .6rem .2rem;font-weight:600;font-size:.88rem;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ed-item .ed-acts{padding:.4rem .5rem .55rem;justify-content:space-between}
+.ed-item .icon-btn{width:32px;height:32px}
+.ed-add{border:2px dashed #cfcbe8;border-radius:14px;background:transparent;min-height:200px;display:grid;place-items:center;align-content:center;gap:.4rem;color:var(--pri);font:inherit;font-weight:700;cursor:pointer}
+.ed-add:hover{background:var(--soft)}
+.ph-pick{display:grid;grid-template-columns:140px 1fr;gap:1rem;align-items:center}
+.ph-pick .pv{aspect-ratio:4/5;border-radius:14px;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;font-size:2rem;border:1.5px solid var(--line)}
+.ph-pick input[type=file]{display:none}
+@media(max-width:520px){.ph-pick{grid-template-columns:110px 1fr}}
+.emojis{display:flex;flex-wrap:wrap;gap:.35rem}
+.emojis button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:1.25rem;cursor:pointer}
+.emojis button.on{border-color:var(--pri);background:var(--soft)}
+.tx-group{margin-top:1rem}
+.tx-group h3{display:flex;align-items:center;gap:.5rem}
+.tx-orig{font-size:.75rem;color:var(--mut);font-weight:400}
+.tx-orig button{border:0;background:none;color:var(--pri);font:inherit;font-weight:600;cursor:pointer;padding:0;margin-left:.3rem}
+.savebar{position:sticky;bottom:1rem;z-index:5;margin-top:1rem;display:flex;justify-content:flex-end}
+@media(max-width:900px){.savebar{bottom:5rem}}
+.how{display:grid;gap:.7rem;counter-reset:h}
+.how div{display:flex;gap:.8rem;align-items:flex-start}
+.how div::before{counter-increment:h;content:counter(h);flex:none;width:28px;height:28px;border-radius:50%;background:var(--grad);color:#fff;font-weight:700;display:grid;place-items:center;font-size:.85rem}
+.ed-item .vis{display:flex;flex-direction:row;align-items:center;gap:.45rem;padding:.35rem .6rem 0;font-size:.78rem;font-weight:600;color:var(--mut);cursor:pointer}
+.ed-item .vis .switch{transform:scale(.85);transform-origin:left center;margin-right:-.3rem}
+.ed-item .ed-acts{flex-wrap:nowrap;gap:.25rem}
+@media(max-width:600px){.ed-items{grid-template-columns:1fr 1fr;gap:.6rem}.ed-add{min-height:160px}}
+.bnav-a{display:none}
+@media(max-width:900px){.bnav-a{flex:1;display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.66rem;color:var(--mut);padding:.35rem 0;text-decoration:none}}
