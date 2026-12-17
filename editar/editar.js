@@ -39,9 +39,25 @@
       { k: "whatsapp", l: "WhatsApp que recebe os pedidos", d: "(41) 99623-9421", hint: "DDD + número", phone: true },
       { k: "wa_item_msg", l: "Mensagem quando o cliente pede um item", d: "Olá NexCube! Vi no site e tenho interesse neste item:", hint: "O nome do item e o link da foto entram logo depois", area: true },
       { k: "wa_cat_msg", l: "Mensagem quando a categoria não tem itens", d: "Olá NexCube! Vi no site e quero saber mais sobre:", hint: "O nome da categoria entra logo depois" },
-      { k: "instagram", l: "Instagram", d: "nex.cube3d", hint: "Só o @, sem o link" }
-    ] }
+    ], socials: true }
   ];
+
+  /* Redes sociais do rodapé: guardadas em nc_site_texts.socials, uma por linha "tipo|valor" ("none" = nenhuma) */
+  const NETS = [
+    { id: "instagram", l: "Instagram", ask: "handle", ph: "nex.cube3d" },
+    { id: "tiktok", l: "TikTok", ask: "handle", ph: "nex.cube3d" },
+    { id: "facebook", l: "Facebook", ask: "url", ph: "facebook.com/suapagina" },
+    { id: "youtube", l: "YouTube", ask: "url", ph: "youtube.com/@seucanal" },
+    { id: "pinterest", l: "Pinterest", ask: "url", ph: "pinterest.com/seuperfil" },
+    { id: "linkedin", l: "LinkedIn", ask: "url", ph: "linkedin.com/company/suaempresa" },
+    { id: "site", l: "Outro site", ask: "url", ph: "www.seusite.com.br" }
+  ];
+  const parseSocials = () => {
+    const raw = S.texts.socials;
+    if (raw === undefined || raw === "") return [{ t: "instagram", v: S.texts.instagram || "nex.cube3d" }];
+    if (raw === "none") return [];
+    return raw.split("\n").map((l) => { const i = l.indexOf("|"); return { t: l.slice(0, i), v: l.slice(i + 1) }; }).filter((x) => NETS.some((n) => n.id === x.t));
+  };
 
   /* ---------------- acesso ---------------- */
   async function boot() {
@@ -360,11 +376,27 @@
             ${x.area ? `<textarea name="${x.k}" maxlength="600" placeholder="${e(x.d)}" style="min-height:70px">${e(val(x.k))}</textarea>`
               : `<input name="${x.k}" maxlength="${x.phone ? 20 : 200}" ${x.phone ? 'type="tel" inputmode="tel"' : ""} placeholder="${e(x.d)}" value="${e(x.phone && val(x.k) ? NC.fmtPhone(val(x.k)) : val(x.k))}">`}
             <span class="tx-orig">Original: “${e(x.d)}”${val(x.k) ? `<button type="button" data-reset="${x.k}">voltar ao original</button>` : ""}</span></label>`).join("")}
-        </div></div>`).join("")}
+        </div>${g.socials ? `<div class="stack" style="margin-top:1rem"><div><b style="font-size:.86rem">Redes sociais no rodapé do site</b><br><small class="muted">Só aparecem no site as redes que estiverem nesta lista.</small></div>
+          <div class="stack" id="socList" style="gap:.5rem"></div>
+          <button type="button" class="btn" id="socAdd" style="width:max-content">${ic("plus", 18)} Adicionar rede social</button></div>` : ""}</div>`).join("")}
         <div class="savebar"><button class="btn primary" id="saveTx">${ic("check", 18)} Salvar textos</button></div>
       </form>`;
     const f = NC.$("#fTx", v);
     if (f.whatsapp) NC.maskPhone(f.whatsapp);
+    let socs = parseSocials();
+    const drawSoc = () => {
+      const box = NC.$("#socList", v);
+      box.innerHTML = socs.length ? socs.map((x, i) => { const n = NETS.find((k) => k.id === x.t) || NETS[0]; return `<div class="row" style="flex-wrap:nowrap">
+        <select data-st="${i}" style="max-width:150px" aria-label="Rede social">${NETS.map((k) => `<option value="${k.id}" ${k.id === x.t ? "selected" : ""}>${k.l}</option>`).join("")}</select>
+        <input data-sv="${i}" value="${e(x.v)}" placeholder="${e(n.ask === "handle" ? "@" + n.ph : n.ph)}" aria-label="Endereço">
+        <button type="button" class="icon-btn danger" data-sd="${i}" aria-label="Remover" title="Remover">${ic("trash", 16)}</button></div>`; }).join("")
+        : `<p class="muted small">Nenhuma rede social. O rodapé fica sem links de redes.</p>`;
+      NC.$$("[data-st]", box).forEach((el) => (el.onchange = () => { socs[el.dataset.st].t = el.value; drawSoc(); }));
+      NC.$$("[data-sv]", box).forEach((el) => (el.oninput = () => (socs[el.dataset.sv].v = el.value)));
+      NC.$$("[data-sd]", box).forEach((el) => (el.onclick = () => { socs.splice(+el.dataset.sd, 1); drawSoc(); }));
+    };
+    drawSoc();
+    NC.$("#socAdd", v).onclick = () => { socs.push({ t: socs.some((x) => x.t === "instagram") ? "facebook" : "instagram", v: "" }); drawSoc(); const ins = NC.$$("[data-sv]", v); ins[ins.length - 1].focus(); };
     NC.$$("[data-reset]", v).forEach((b) => (b.onclick = () => { f[b.dataset.reset].value = ""; b.remove(); NC.toast("Campo limpo. Clique em Salvar textos para confirmar."); }));
     f.onsubmit = async (ev) => {
       ev.preventDefault();
@@ -376,10 +408,26 @@
           if (!NC.validPhone(d)) return NC.toast("WhatsApp inválido. Use DDD + número.", "err");
           value = d;
         }
-        if (x.k === "instagram") value = value.replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
-        if (x.k === "instagram" && value && !/^[A-Za-z0-9._]{1,30}$/.test(value)) return NC.toast("Instagram inválido. Coloque só o @ (ex.: nex.cube3d).", "err");
         if ((S.texts[x.k] || "") !== value) rows.push({ key: x.k, value });
       }
+      const lines = [];
+      for (const x of socs) {
+        const n = NETS.find((k) => k.id === x.t); let val = (x.v || "").trim();
+        if (!val) continue;
+        if (n.ask === "handle") {
+          val = val.replace(/^https?:\/\/(www\.)?(instagram\.com|tiktok\.com)\/@?/i, "").replace(/^@/, "").replace(/[/?#].*$/, "");
+          if (!/^[A-Za-z0-9._]{1,30}$/.test(val)) return NC.toast(`${n.l} inválido. Coloque só o @ (ex.: ${n.ph}).`, "err");
+        } else {
+          const u = NC.normalizeUrl(val);
+          if (!u || !/^https:/.test(u)) return NC.toast(`Endereço do ${n.l} inválido.`, "err");
+          val = u;
+        }
+        lines.push(n.id + "|" + val);
+      }
+      const socVal = lines.length ? lines.join("\n") : "none";
+      if (socVal.length > 600) return NC.toast("Redes sociais demais. Tire uma ou use endereços mais curtos.", "err");
+      const curSoc = S.texts.socials === undefined || S.texts.socials === "" ? null : S.texts.socials;
+      if (socVal !== curSoc && !(curSoc === null && socVal === "instagram|" + (S.texts.instagram || "nex.cube3d"))) rows.push({ key: "socials", value: socVal });
       if (!rows.length) return NC.toast("Nada mudou.");
       const btn = NC.$("#saveTx", v); btn.disabled = true;
       const { error } = await NC.sb.from("nc_site_texts").upsert(rows, { onConflict: "key" });

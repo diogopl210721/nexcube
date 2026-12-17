@@ -34,11 +34,22 @@
       if (el.dataset.list === "chips") el.innerHTML = v.map((s) => `<span class="chip">${esc(s)}</span>`).join("");
       else el.innerHTML = v.concat(v).map((s) => `<span>${esc(s)}</span>`).join("");
     });
-    const ig = (T.instagram || "").replace(/^@/, "").trim();
-    document.querySelectorAll("[data-insta]").forEach((a) => {
-      if (!a.dataset.orig) a.dataset.orig = a.textContent;
-      if (/^[A-Za-z0-9._]{1,30}$/.test(ig)) { a.href = "https://www.instagram.com/" + ig + "/"; a.textContent = "Instagram @" + ig; }
-    });
+    const soc = document.querySelector("[data-socials]");
+    if (soc && T.socials) {
+      const NAMES = { instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", youtube: "YouTube", pinterest: "Pinterest", linkedin: "LinkedIn", site: "Site" };
+      const links = T.socials === "none" ? [] : T.socials.split("\n").map((l) => {
+        const i = l.indexOf("|"), t = l.slice(0, i), v = l.slice(i + 1);
+        if (!NAMES[t]) return "";
+        if (t === "instagram" || t === "tiktok") {
+          if (!/^[A-Za-z0-9._]{1,30}$/.test(v)) return "";
+          const href = t === "instagram" ? "https://www.instagram.com/" + v + "/" : "https://www.tiktok.com/@" + v;
+          return `<a href="${esc(href)}" target="_blank" rel="noopener">${NAMES[t]} @${esc(v)}</a>`;
+        }
+        if (!/^https:\/\/[^\s"<>]+$/.test(v)) return "";
+        return `<a href="${esc(v)}" target="_blank" rel="noopener">${NAMES[t]}</a>`;
+      }).filter(Boolean);
+      soc.innerHTML = links.join('<span class="sep">·</span>');
+    }
     if (T.whatsapp && waNum(T.whatsapp)) window.NEXCUBE_WHATSAPP = waNum(T.whatsapp);
     document.querySelectorAll(".js-wa").forEach((a) => (a.href = waLink(a.dataset.msg || "Olá NexCube!")));
   }
