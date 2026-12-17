@@ -675,7 +675,7 @@
           <label>Título<input name="title" value="${e(m.title || "")}"></label><label>Texto<textarea name="body">${e(m.body || "")}</textarea></label>
           <div><button class="btn primary">Salvar</button></div></form></div>
         <div class="card stack"><h3 style="margin:0">Administradores</h3>
-          <div class="feed">${(ad.data || []).map((a) => `<div><span class="dot">${ic("user", 16)}</span><span>${e(a.full_name || "Administrador")}<small>${e(NC.fmtPhone(a.email || ""))}</small></span></div>`).join("")}</div>
+          <div class="feed">${(ad.data || []).map((a) => `<div style="align-items:center"><span class="dot">${ic("user", 16)}</span><span style="flex:1">${e(a.full_name || "Administrador")}${a.id === S.me.user.id ? ` <span class="badge ok">você</span>` : ""}<small>${e(NC.fmtPhone(a.email || ""))}</small></span>${a.id === S.me.user.id ? "" : `<button type="button" class="icon-btn danger" title="Excluir administrador" data-deladm="${e(a.id)}">${ic("trash", 18)}</button>`}</div>`).join("")}</div>
           <form class="stack" id="fA"><label>Nome<input name="full_name" required></label>
             <div class="grid2"><label>Telefone<input name="phone" type="tel" required></label><label>Repita o telefone<input name="phone2" type="tel" required></label></div>
             <div class="grid2">${NC.pinInput("pin", "PIN (4 números)")}${NC.pinInput("pin2", "Repita o PIN")}</div>
@@ -684,6 +684,13 @@
       const { error } = await NC.sb.from("nc_settings").upsert({ key: "platform", value: val, updated_at: new Date().toISOString() }); if (error) return NC.err(error); NC.toast("Configurações salvas."); };
     NC.$("#fM").onsubmit = async (x) => { x.preventDefault(); const f = x.target;
       const { error } = await NC.sb.from("nc_settings").upsert({ key: "minisite_text", value: { title: f.title.value.trim(), body: f.body.value.trim() }, updated_at: new Date().toISOString() }); if (error) return NC.err(error); NC.toast("Texto salvo."); };
+    v.querySelectorAll("[data-deladm]").forEach((b) => (b.onclick = async () => {
+      const a = (ad.data || []).find((x) => x.id === b.dataset.deladm); if (!a) return;
+      if ((ad.data || []).length <= 1) return NC.toast("Precisa ficar pelo menos um administrador.", "err");
+      if (!(await NC.confirm("Excluir administrador", `Excluir "${a.full_name || NC.fmtPhone(a.email || "")}"? Essa pessoa não conseguirá mais entrar no ADM.`, "Excluir"))) return;
+      b.disabled = true;
+      try { await fn({ action: "delete_admin", admin_id: a.id }); NC.toast("Administrador excluído."); config(v); }
+      catch (err) { NC.err(err); b.disabled = false; } }));
     const fA = NC.$("#fA"); NC.maskPhone(fA.phone); NC.maskPhone(fA.phone2);
     fA.onsubmit = async (x) => { x.preventDefault(); const f = x.target; const ok = NC.checkPhonePin(f); if (!ok) return; const btn = NC.$("button", f); btn.disabled = true;
       try { await fn({ action: "create_admin", name: f.full_name.value.trim(), phone: ok.phone, pin: ok.pin }); NC.toast("Administrador adicionado!"); config(v); }

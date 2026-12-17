@@ -104,6 +104,21 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    if (action === "delete_admin") {
+      const adminId = String(body.admin_id ?? "");
+      if (!adminId) return json({ error: "Administrador não informado." }, 400);
+      if (adminId === user.id) return json({ error: "Você não pode excluir o seu próprio acesso." }, 400);
+      const { data: target } = await admin.from("nc_profiles").select("id, role, full_name, email").eq("id", adminId).maybeSingle();
+      if (!target || target.role !== "superadmin") return json({ error: "Administrador não encontrado." }, 404);
+      if ((await roleCount("superadmin")) <= 1) return json({ error: "Precisa ficar pelo menos um administrador." }, 400);
+      const { error } = await admin.from("nc_profiles").delete().eq("id", adminId);
+      if (error) throw error;
+      const { error: delErr } = await admin.auth.admin.deleteUser(adminId);
+      if (delErr) console.error("deleteUser", delErr);
+      await audit("admin_removed", null, { phone: target.email, name: target.full_name });
+      return json({ ok: true });
+    }
+
     if (action === "remove_access") {
       const customerId = String(body.customer_id ?? "");
       await admin.from("nc_customers").update({ owner_user_id: null }).eq("id", customerId);
