@@ -230,9 +230,14 @@ footer .socials .sep{opacity:.4}
 .cat .more{display:inline-block;margin-top:.5rem;font-size:.8rem;font-weight:700;color:#fff;opacity:.85}
 .cat .more b{color:var(--ciano)}
 .lb{position:fixed;inset:0;z-index:200;background:rgba(4,3,10,.82);backdrop-filter:blur(8px);display:grid;place-items:center;padding:1rem;animation:catIn .3s both}
-.lb-card{position:relative;width:min(900px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:1.1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:24px}
-.lb-img{background:#000;display:grid;place-items:center;min-height:320px}
-.lb-img img{width:100%;height:100%;max-height:80vh;object-fit:contain}
+.lb-card{position:relative;width:min(1040px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:1.5fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:24px}
+.lb-img{background:#000;display:grid;place-items:center;min-height:320px;position:relative}
+.lb-img img{cursor:zoom-in}
+.lb-zoom{position:absolute;left:50%;bottom:.8rem;transform:translateX(-50%);font-size:.75rem;font-weight:600;color:#fff;background:rgba(7,6,15,.7);padding:.35rem .8rem;border-radius:999px;pointer-events:none;white-space:nowrap}
+.lb-full{position:fixed;inset:0;z-index:5;background:#000;display:grid;place-items:center;cursor:zoom-out}
+.lb-full img{max-width:100vw;max-height:100vh;width:auto;height:auto;object-fit:contain}
+.lb-full span{position:absolute;top:1rem;left:50%;transform:translateX(-50%);font-size:.8rem;color:#fff;background:rgba(255,255,255,.15);padding:.35rem .9rem;border-radius:999px}
+.lb-img img{width:100%;height:100%;max-height:86vh;object-fit:contain}
 .lb-img .glyph{font-size:6rem}
 .lb-info{padding:2rem;display:flex;flex-direction:column;gap:.8rem;justify-content:center}
 .lb-info h3{font-size:1.6rem;line-height:1.2}
@@ -494,7 +499,7 @@ footer .socials .sep{opacity:.4}
 </script>
 <!-- catálogo e textos editáveis em /editar -->
 <script src="js/config.js?v=20261217a"></script>
-<script src="js/site.js?v=20261217b"></script>
+<script src="js/site.js?v=20261217c"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>

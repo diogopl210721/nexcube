@@ -106,7 +106,7 @@
     box.className = "lb"; box.setAttribute("data-lenis-prevent", "");
     box.innerHTML = `<div class="lb-card" role="dialog" aria-modal="true" aria-label="${esc(it.name)}">
       <button type="button" class="lb-x" aria-label="Fechar">✕</button>
-      <div class="lb-img">${img ? `<img src="${esc(img)}" alt="${esc(it.name)}">` : `<span class="glyph">${esc(cat.emoji || "🧊")}</span>`}</div>
+      <div class="lb-img">${img ? `<img src="${esc(img)}" alt="${esc(it.name)}"><span class="lb-zoom">🔍 Toque na foto para ampliar</span>` : `<span class="glyph">${esc(cat.emoji || "🧊")}</span>`}</div>
       <div class="lb-info">
         ${cat.name ? `<span class="eyebrow">${esc(cat.name)}</span>` : ""}
         <h3>${esc(it.name)}</h3>
@@ -118,9 +118,17 @@
         <small>Todas as peças podem ser personalizadas em cor, tamanho e nome.</small>
       </div></div>`;
     const close = () => { box.remove(); document.removeEventListener("keydown", onKey); document.documentElement.style.overflow = ""; };
-    const onKey = (e) => e.key === "Escape" && close();
+    const onKey = (e) => { if (e.key !== "Escape") return; const z = box.querySelector(".lb-full"); if (z) z.remove(); else close(); };
     box.addEventListener("click", (e) => { if (e.target === box) close(); });
     box.querySelector(".lb-x").onclick = close;
+    const pic = box.querySelector(".lb-img img");
+    if (pic) pic.onclick = () => {
+      const z = document.createElement("div");
+      z.className = "lb-full"; z.setAttribute("data-lenis-prevent", "");
+      z.innerHTML = `<img src="${esc(img)}" alt="${esc(it.name)}"><span>Toque para voltar</span>`;
+      z.onclick = () => z.remove();
+      box.appendChild(z);
+    };
     document.addEventListener("keydown", onKey);
     document.documentElement.style.overflow = "hidden";
     document.body.appendChild(box);
