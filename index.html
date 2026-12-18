@@ -220,11 +220,15 @@ footer .socials .sep{opacity:.4}
 .wa-float svg{width:32px;height:32px;fill:#fff}
 
 /* catálogo editável (/editar) */
-.ctabs{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.4rem;margin:-1.6rem 0 1.6rem;scrollbar-width:none}
+.ctabs{position:relative;display:flex;gap:2.2rem;overflow-x:auto;margin:-1.4rem 0 2.2rem;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);padding-right:48px}
 .ctabs::-webkit-scrollbar{display:none}
-.ctabs button{flex:none;font:inherit;font-weight:600;font-size:.88rem;color:var(--mut);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:.55rem 1rem;cursor:pointer;transition:.2s}
-.ctabs button:hover{color:#fff;border-color:rgba(255,255,255,.25)}
-.ctabs button.on{color:#fff;background:var(--grad);border-color:transparent}
+.ctabs button{position:relative;flex:none;display:flex;align-items:flex-start;gap:.35rem;font:inherit;font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);background:none;border:0;padding:.2rem 0 1rem;cursor:pointer;transition:color .25s}
+.ctabs button sup{font-family:Orbitron,Inter,sans-serif;font-size:.58rem;letter-spacing:.05em;color:var(--mut);opacity:.6;line-height:1}
+.ctabs button:hover{color:var(--txt)}
+.ctabs button.on{color:#fff}
+.ctabs button.on sup{color:var(--ciano);opacity:1}
+.ctabs .ink{position:absolute;bottom:-1px;left:0;height:2px;background:var(--grad);border-radius:2px;transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1);pointer-events:none;box-shadow:0 0 14px rgba(122,60,255,.8)}
+@media(max-width:700px){.ctabs{gap:1.6rem;margin-top:-1.8rem}}
 .cats.dyn .cat{min-height:360px;animation:catIn .6s both;text-align:left;font:inherit;color:inherit;padding:0;width:100%}
 @keyframes catIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .cat .more{display:inline-block;margin-top:.5rem;font-size:.8rem;font-weight:700;color:#fff;opacity:.85}
@@ -507,7 +511,7 @@ footer .socials .sep{opacity:.4}
 </script>
 <!-- catálogo e textos editáveis em /editar -->
 <script src="js/config.js?v=20261217a"></script>
-<script src="js/site.js?v=20261217d"></script>
+<script src="js/site.js?v=20261218a"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>

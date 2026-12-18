@@ -79,15 +79,26 @@
     const grid = document.getElementById("catalogo"), tabs = document.getElementById("ctabs");
     if (!grid || !CATS.length) return;
     if (current !== "all" && !CATS.find((c) => c.id === current)) current = "all";
-    tabs.innerHTML = `<button type="button" data-cat="all" class="${current === "all" ? "on" : ""}">Todos</button>` +
-      CATS.map((c) => `<button type="button" data-cat="${esc(c.id)}" class="${current === c.id ? "on" : ""}">${c.emoji ? esc(c.emoji) + " " : ""}${esc(c.name)}</button>`).join("");
+    const n2 = (n) => (n ? String(n).padStart(2, "0") : "");
+    const prevInk = tabs.querySelector(".ink");
+    tabs.innerHTML = `<button type="button" data-cat="all" class="${current === "all" ? "on" : ""}">Todos<sup>${n2(ITEMS.length)}</sup></button>` +
+      CATS.map((c) => `<button type="button" data-cat="${esc(c.id)}" class="${current === c.id ? "on" : ""}">${esc(c.name)}<sup>${n2(itemsOf(c.id).length)}</sup></button>`).join("") +
+      `<span class="ink" aria-hidden="true"></span>`;
+    tabs.setAttribute("role", "tablist");
+    tabs.querySelectorAll("button").forEach((b) => { b.setAttribute("role", "tab"); b.setAttribute("aria-selected", b.classList.contains("on")); });
+    const ink = tabs.querySelector(".ink"), on = tabs.querySelector("button.on");
+    const place = () => { if (on && on.offsetWidth) { ink.style.width = on.offsetWidth + "px"; ink.style.transform = `translateX(${on.offsetLeft}px)`; } };
+    if (prevInk && prevInk.style.width) { ink.style.transition = "none"; ink.style.width = prevInk.style.width; ink.style.transform = prevInk.style.transform; void ink.offsetWidth; ink.style.transition = ""; }
+    requestAnimationFrame(place);
+    if (!tabs.dataset.rs) { tabs.dataset.rs = 1; addEventListener("resize", () => { const o = tabs.querySelector("button.on"), k = tabs.querySelector(".ink"); if (o && k) { k.style.width = o.offsetWidth + "px"; k.style.transform = `translateX(${o.offsetLeft}px)`; } }); if (document.fonts) document.fonts.ready.then(() => dispatchEvent(new Event("resize"))); }
+    if (on && on.scrollIntoView && tabs.dataset.clicked) on.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
     tabs.hidden = false;
     const list = current === "all" ? CATS : CATS.filter((c) => c.id === current);
     let html = "";
     list.forEach((c) => { const its = itemsOf(c.id); html += its.length ? its.map(itemCard).join("") : catCard(c); });
     grid.classList.add("dyn");
     grid.innerHTML = html;
-    tabs.querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => { current = b.dataset.cat; renderCatalog(); }));
+    tabs.querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => { current = b.dataset.cat; tabs.dataset.clicked = 1; renderCatalog(); }));
     grid.querySelectorAll("[data-item]").forEach((b) => (b.onclick = () => openItem(b.dataset.item)));
     grid.querySelectorAll(".cat").forEach((c, i) => { c.style.animationDelay = Math.min(i, 8) * 60 + "ms"; });
     if (matchMedia("(hover:hover)").matches) grid.querySelectorAll(".cat").forEach((c) => {
