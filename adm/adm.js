@@ -187,11 +187,11 @@
         <div class="grid2"><label>Empresa ou profissional *<input name="company_name" required maxlength="120" value="${e(c.company_name || "")}"></label>
           <label>Responsável<input name="contact_name" value="${e(c.contact_name || "")}"></label></div>
         ${isNew ? `<div class="card" style="box-shadow:none;background:var(--soft)"><h3 style="margin-bottom:.4rem">${ic("lock")} Login do cliente no painel</h3>
-          <p class="muted small" style="margin-bottom:.8rem">O cliente entra em <b>/painel</b> com o telefone e o PIN de 4 números. Digite duas vezes para não errar.</p>
-          <div class="grid2"><label>Telefone (WhatsApp) *<input name="phone" type="tel" inputmode="tel" required placeholder="(41) 99999-9999"></label>
-            <label>Repita o telefone *<input name="phone2" type="tel" inputmode="tel" required></label></div>
-          <div class="grid2" style="margin-top:.8rem">${NC.pinInput("pin", "PIN de 4 números *")}${NC.pinInput("pin2", "Repita o PIN *")}</div></div>`
-        : `<p class="muted small">Login do cliente: <b>${e(NC.fmtPhone(c.phone || ""))}</b> · para trocar telefone ou PIN use “Acesso do cliente” no Resumo.</p>`}
+          <p class="muted small" style="margin-bottom:.8rem">Opcional. O cliente entra em <b>/painel</b> com o telefone e o PIN de 4 números. Digite duas vezes para não errar. Se deixar em branco, dá para criar o login depois em “Acesso do cliente”.</p>
+          <div class="grid2"><label>Telefone (WhatsApp)<input name="phone" type="tel" inputmode="tel" placeholder="(41) 99999-9999"></label>
+            <label>Repita o telefone<input name="phone2" type="tel" inputmode="tel"></label></div>
+          <div class="grid2" style="margin-top:.8rem">${NC.pinInput("pin", "PIN de 4 números")}${NC.pinInput("pin2", "Repita o PIN")}</div></div>`
+        : `<p class="muted small">Login do cliente: <b>${c.phone ? e(NC.fmtPhone(c.phone)) : "ainda não criado"}</b> · para criar ou trocar telefone ou PIN use “Acesso do cliente” no Resumo.</p>`}
         <div class="grid3"><label>CNPJ <small>(opcional)</small><input name="document" value="${e(c.document || "")}"></label>
           <label>Segmento<input name="segment" value="${e(c.segment || "")}" placeholder="Ex.: restaurante"></label>
           <label>Status<select name="status"><option value="active">Ativo (acesso liberado)</option><option value="pending">Pendente</option><option value="suspended">Suspenso</option></select></label></div>
@@ -206,7 +206,14 @@
       </form>`,
       onOpen: (w) => {
         const f = NC.$("#fC", w); f.status.value = c.status;
-        if (isNew) { NC.maskPhone(f.phone); NC.maskPhone(f.phone2); }
+        if (isNew) {
+          NC.maskPhone(f.phone); NC.maskPhone(f.phone2);
+          // login é opcional: tira o "obrigatório" e só avisa quando tem caractere errado
+          ["phone", "phone2", "pin", "pin2"].forEach((n) => { f[n].required = false; f[n].removeAttribute("minlength"); f[n].removeAttribute("pattern"); });
+          ["pin", "pin2"].forEach((n) => f[n].addEventListener("input", () => {
+            if (/\D/.test(f[n].value)) { f[n].value = f[n].value.replace(/\D/g, ""); NC.toast("O PIN aceita só números (0 a 9).", "err"); }
+          }));
+        }
         let touched = !isNew, tmr;
         const msg = NC.$("#slugMsg", w);
         const check = async () => {
@@ -227,7 +234,17 @@
       actions: [{ label: "Cancelar", cls: "ghost" }, {
         label: isNew ? "Cadastrar cliente" : "Salvar", cls: "primary", onClick: async (w) => {
           const f = NC.$("#fC", w); if (!f.reportValidity()) return false;
-          let acc = null; if (isNew) { acc = NC.checkPhonePin(f); if (!acc) return false; }
+          let acc = null;
+          if (isNew) {
+            const vals = ["phone", "phone2", "pin", "pin2"].map((n) => f[n].value.trim());
+            if (vals.some(Boolean)) { // preencheu algo do login: confere se está certo
+              if (/[^\d\s()+\-.]/.test(vals[0] + vals[1])) { NC.toast("O telefone tem caractere errado. Use só números com DDD.", "err"); return false; }
+              if (/\D/.test(vals[2] + vals[3])) { NC.toast("O PIN tem caractere errado. Use só 4 números.", "err"); return false; }
+              if (!vals[0]) { NC.toast("Informe o telefone ou deixe o login todo em branco.", "err"); return false; }
+              if (!vals[2]) { NC.toast("Informe o PIN ou deixe o login todo em branco.", "err"); return false; }
+              acc = NC.checkPhonePin(f); if (!acc) return false;
+            }
+          }
           if (!(await f._checkSlug())) { NC.toast("Escolha um endereço de página disponível.", "err"); return false; }
           const row = {};
           ["company_name", "contact_name", "document", "segment", "address", "status", "primary_color", "bg_color"].forEach((k) => (row[k] = f[k].value.trim() || null));
@@ -256,7 +273,7 @@
           // 5) login (telefone + PIN)
           if (acc) { try { await fn({ action: "set_client_access", customer_id: saved.id, phone: acc.phone, pin: acc.pin }); } catch (err) { warn.push("o login não foi criado: " + err.message); } }
           if (warn.length) NC.toast("Cliente salvo, mas " + warn.join("; ") + ". Ajuste na ficha do cliente.", "err");
-          else NC.toast(isNew ? "Cliente cadastrado com login!" : "Cliente atualizado!");
+          else NC.toast(isNew ? (acc ? "Cliente cadastrado com login!" : "Cliente cadastrado! Crie o login depois em “Acesso do cliente”.") : "Cliente atualizado!");
           location.hash = "cliente/" + saved.id; if (!isNew) route();
         }
       }]
