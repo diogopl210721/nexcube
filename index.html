@@ -214,6 +214,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
 footer a:hover{color:#fff}
 footer .socials{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:center}
 footer .socials .sep{opacity:.4}
+footer{padding-bottom:calc(2.5rem + 64px)}
+footer .credit{transition:color .25s}
+footer .credit:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
 
 .wa-float{position:fixed;right:20px;bottom:20px;z-index:60;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px -5px rgba(37,211,102,.6);transition:transform .25s}
 .wa-float:hover{transform:scale(1.08)}
@@ -298,7 +301,7 @@ section[id]{scroll-margin-top:78px}
   .final .box img{width:92px;margin-bottom:1.2rem}
   .final h2{font-size:clamp(1.6rem,7.2vw,2.1rem)}
   .final .btn{width:100%;max-width:360px}
-  footer{padding:2rem 0 6.5rem}
+  footer{padding:2rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
   footer .wrap{flex-direction:column;align-items:center;text-align:center;gap:.9rem}
   footer .socials{justify-content:center}
   .wa-float{right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:54px;height:54px}
@@ -538,7 +541,7 @@ section[id]{scroll-margin-top:78px}
   <div class="wrap">
     <div class="brand"><img src="assets/logo-cube.png" alt="" style="height:30px"><div><b>NEX<span>CUBE</span></b><small>IMPRESSÃO 3D</small></div></div>
     <div class="socials" data-socials><a href="https://www.instagram.com/nex.cube3d/" target="_blank" rel="noopener">Instagram @nex.cube3d</a></div>
-    <div>© <span id="ano"></span> NexCube — desenvolvido pela <a href="https://www.ddsinovacao.com.br" target="_blank" rel="noopener">DDS Inovação</a></div>
+    <a class="credit" href="https://www.ddsinovacao.com.br" target="_blank" rel="noopener">Copyright DDS Inovação - Desenvolvido por www.ddsinovacao.com.br</a>
   </div>
 </footer>
 
@@ -550,7 +553,7 @@ section[id]{scroll-margin-top:78px}
 <script>
   /* >>> TROQUE AQUI pelo WhatsApp da NexCube (DDI+DDD+número, só dígitos) <<< */
   window.NEXCUBE_WHATSAPP = "5541996239421";
-  document.getElementById('ano').textContent = new Date().getFullYear();
+  const ano=document.getElementById('ano'); if(ano) ano.textContent = new Date().getFullYear();
   document.querySelectorAll('.js-wa').forEach(a=>{
     a.href = "https://wa.me/"+window.NEXCUBE_WHATSAPP+"?text="+encodeURIComponent(a.dataset.msg||"Olá NexCube!");
     a.target="_blank"; a.rel="noopener";
